@@ -7,5 +7,5 @@ if (!firebaseConfig) {
 } else {
   import('./wheel-store.js?v=__VERSION__')
     .then(({ createWheelStore }) => startApp(createWheelStore(firebaseConfig)))
-    .catch(() => showFatal('Impossible de charger le service temps réel. Vérifiez votre connexion, puis rechargez la page.'));
+    .catch(() => showFatal('Service temps réel injoignable : vérifiez votre réseau (le VPN de l\'entreprise peut le bloquer) ou ouvrez l\'outil depuis votre téléphone, puis rechargez la page.'));
 }
