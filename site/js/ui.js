@@ -570,6 +570,11 @@ export async function startApp(wheelStore) {
 
   $('team-form').addEventListener('submit', createTeam);
   $('team-input').addEventListener('input', () => { $('team-error').textContent = ''; });
+  // Bouton du bandeau d'accueil : amène au formulaire de création et place le curseur dans le nom.
+  $('hero-cta').addEventListener('click', () => {
+    $('team-form').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    $('team-input').focus({ preventScroll: true });
+  });
   $('member-input').addEventListener('input', () => { $('member-error').textContent = ''; });
   $('ask-input').addEventListener('input', () => { $('ask-error').textContent = ''; });
   $('member-form').addEventListener('submit', addMember);

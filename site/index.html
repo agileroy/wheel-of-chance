@@ -49,8 +49,29 @@
     </section>
 
     <!-- Liste des équipes -->
-    <section class="page page-narrow" id="screen-teams" hidden>
-      <h1 class="page-title">Équipes</h1>
+    <section class="page" id="screen-teams" hidden>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-text">
+          <span class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span>Tirage au sort · sans compte</span>
+          <h1 class="hero-title" id="hero-title">Qui anime aujourd'hui&nbsp;? <em>La roue décide.</em></h1>
+          <p class="hero-lede">Une roue par équipe tire au sort qui anime le daily, la rétro ou la démo. Elle se souvient de qui est déjà passé&nbsp;: chacun anime à son tour, sans que personne n'ait à tenir les comptes.</p>
+          <ol class="hero-steps">
+            <li><span class="hs-num" aria-hidden="true">1</span><span><strong>Créez votre équipe</strong> et ajoutez les prénoms.</span></li>
+            <li><span class="hs-num" aria-hidden="true">2</span><span><strong>Lancez la roue</strong> : cliquetis, fanfare et confettis.</span></li>
+            <li><span class="hs-num" aria-hidden="true">3</span><span><strong>Retirez la personne désignée</strong>, ou gardez-la si elle est absente.</span></li>
+          </ol>
+          <button type="button" class="btn btn-primary btn-big" id="hero-cta">Créer mon équipe</button>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hv-wheel-wrap">
+            <span class="hv-pointer"></span>
+            <svg class="hv-wheel" viewBox="-106 -106 212 212" aria-hidden="true"><g class="hv-spin"><path d="M0 0L0.00 -100.00A100 100 0 0 1 70.71 -70.71Z" fill="var(--seg-1)"/><text transform="rotate(-67.5) translate(62 0)" fill="var(--seg-text-light)" text-anchor="middle" dominant-baseline="central">Léa</text><path d="M0 0L70.71 -70.71A100 100 0 0 1 100.00 0.00Z" fill="var(--seg-2)"/><text transform="rotate(-22.5) translate(62 0)" fill="var(--seg-text-dark)" text-anchor="middle" dominant-baseline="central">Hugo</text><path d="M0 0L100.00 0.00A100 100 0 0 1 70.71 70.71Z" fill="var(--seg-3)"/><text transform="rotate(22.5) translate(62 0)" fill="var(--seg-text-light)" text-anchor="middle" dominant-baseline="central">Inès</text><path d="M0 0L70.71 70.71A100 100 0 0 1 0.00 100.00Z" fill="var(--seg-4)"/><text transform="rotate(67.5) translate(62 0)" fill="var(--seg-text-light)" text-anchor="middle" dominant-baseline="central">Malik</text><path d="M0 0L0.00 100.00A100 100 0 0 1 -70.71 70.71Z" fill="var(--seg-5)"/><text transform="rotate(112.5) translate(62 0)" fill="var(--seg-text-light)" text-anchor="middle" dominant-baseline="central">Zoé</text><path d="M0 0L-70.71 70.71A100 100 0 0 1 -100.00 0.00Z" fill="var(--seg-6)"/><text transform="rotate(157.5) translate(62 0)" fill="var(--seg-text-dark)" text-anchor="middle" dominant-baseline="central">Tom</text><path d="M0 0L-100.00 0.00A100 100 0 0 1 -70.71 -70.71Z" fill="var(--seg-8)"/><text transform="rotate(202.5) translate(62 0)" fill="var(--seg-text-light)" text-anchor="middle" dominant-baseline="central">Nina</text><path d="M0 0L-70.71 -70.71A100 100 0 0 1 -0.00 -100.00Z" fill="var(--seg-10)"/><text transform="rotate(247.5) translate(62 0)" fill="var(--seg-text-dark)" text-anchor="middle" dominant-baseline="central">Yanis</text></g><circle r="104" fill="none" stroke="var(--ink)" stroke-width="4"/><circle r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/></svg>
+          </div>
+          <p class="hv-done"><span>Déjà passés</span> <s>Sam</s> <s>Nora</s></p>
+        </div>
+      </section>
+      <div class="page-narrow teams-block">
+        <h2 class="section-title teams-title">Les équipes</h2>
       <ul class="team-list" id="team-list"></ul>
       <p class="empty" id="teams-empty">Aucune équipe pour l'instant. Créez la première ci-dessous.</p>
       <h2 class="section-title">Nouvelle équipe</h2>
@@ -60,6 +81,7 @@
         <button type="submit" class="btn btn-primary">Créer l'équipe</button>
       </form>
       <p class="error" id="team-error" role="alert"></p>
+      </div>
     </section>
 
     <!-- Corbeille -->
