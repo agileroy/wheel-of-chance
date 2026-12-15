@@ -47,3 +47,7 @@ Chaque push sur `main` lance les tests, publie les règles Firebase puis publie 
 ## Méthode
 
 Le projet suit le développement piloté par les spécifications avec [OpenSpec](https://github.com/Fission-AI/OpenSpec) : `openspec/specs/` décrit le comportement attendu, `openspec/changes/` les changements en cours. Commandes Claude Code : `/opsx:explore`, `/opsx:propose`, `/opsx:apply`, `/opsx:archive`.
+
+## Derniers animateurs
+
+Quand la personne désignée est retirée de la roue (elle anime), son nom entre dans l'historique de l'équipe : les 10 derniers tirages, le plus récent d'abord, avec leur date. Une personne gardée dans la roue (absente) ou passée à la main (congés) n'y figure pas. Règles : branche `teams/$teamId/history` de `database.rules.json`.

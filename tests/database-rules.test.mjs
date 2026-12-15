@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   createTeamUpdate, renameTeamUpdate, trashTeamUpdate, restoreTeamUpdate, purgeTeamUpdate,
-  addMemberUpdate, renameMemberUpdate, removeMemberUpdate, withdrawUpdate, reinstateUpdate, resetUpdate,
+  addMemberUpdate, renameMemberUpdate, removeMemberUpdate, withdrawUpdate, reinstateUpdate, resetUpdate, drawRecordUpdate,
   findTeam, newId, nameKey,
 } from '../site/js/wheel-core.js';
 
@@ -89,6 +89,7 @@ test('chaque écriture de l\'application a une règle d\'écriture et de validat
     withdrawUpdate(team, memberB).update,
     reinstateUpdate(teamId, memberA),
     resetUpdate(team),
+    drawRecordUpdate({ ...team, history: Array.from({ length: 12 }, (_, i) => ({ id: newId(), name: 'X', at: i })) }, team.members[1], newId()),
   ];
   for (const update of updates) {
     for (const path of Object.keys(update)) {

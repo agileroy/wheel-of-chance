@@ -51,6 +51,21 @@
           },
           "$other": {
             ".validate": false
+          },
+          "history": {
+            "$entryId": {
+              ".write": "auth != null && data.parent().parent().exists() && !data.parent().parent().child('deletedAt').exists()",
+              ".validate": "$entryId.matches(/^[a-z0-9]{12}$/) && newData.hasChildren(['name', 'at'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 50"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() === now))"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         }
       },

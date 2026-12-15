@@ -3,7 +3,7 @@ import {
   validateName, newId, buildTeamsView, findTeam, inPlay, alreadyPassed,
   teamNameConflict, createTeamUpdate, renameTeamUpdate, trashTeamUpdate, restoreTeamUpdate, purgeTeamUpdate,
   memberNameConflict, addMemberUpdate, renameMemberUpdate, removeMemberUpdate,
-  pickWinner, withdrawUpdate, reinstateUpdate, resetUpdate,
+  pickWinner, withdrawUpdate, reinstateUpdate, resetUpdate, drawRecordUpdate,
   colorIndexes, targetRotation, boundariesCrossed, MESSAGES,
 } from './wheel-core.js?v=__VERSION__';
 import { launchConfetti } from './confetti.js?v=__VERSION__';
@@ -43,6 +43,14 @@ let wheel = { teamId: null, rotation: 0, spinning: false };
 
 function show(screenId) {
   for (const id of SCREENS) $(id).hidden = id !== screenId;
+}
+
+const historyFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+/** « aujourd'hui », « hier », sinon « lun. 14 déc. ». */
+function historyDate(at, now = Date.now()) {
+  const day = (ms) => Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 86400000);
+  const diff = day(now) - day(at);
+  return diff === 0 ? 'aujourd\'hui' : diff === 1 ? 'hier' : historyFmt.format(new Date(at));
 }
 
 function h(tag, attrs = {}, ...children) {
@@ -347,6 +355,11 @@ function renderTeam() {
   $('done-count').textContent = passed.length;
   $('done-list').replaceChildren(...passed.map((m) => memberRow(team, m)));
   $('done-empty').hidden = passed.length > 0;
+  const history = team.history ?? [];
+  $('history-section').hidden = history.length === 0;
+  $('history-list').replaceChildren(...history.map((e) => h('li', {},
+    h('span', { class: 'history-name' }, e.name),
+    h('time', { class: 'history-date', datetime: new Date(e.at).toISOString() }, historyDate(e.at)))));
   $('reset').hidden = passed.length === 0;
 
   show('screen-team');
@@ -428,6 +441,8 @@ async function spin() {
       const member = latest?.members.find((m) => m.id === winner.id);
       if (member && !member.withdrawn) {
         const { update, cycleReset } = withdrawUpdate(latest, member.id);
+        // Désignée et retirée : elle anime, son nom entre dans l'historique des tirages.
+        Object.assign(update, drawRecordUpdate(latest, member, newId()));
         if (await save(update) && cycleReset) toast(MESSAGES.cycleReset);
       }
     }

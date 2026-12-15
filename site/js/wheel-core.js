@@ -83,12 +83,16 @@ function toTeam(id, raw) {
       createdAt: m?.createdAt ?? 0,
     }))
     .sort(byName);
+  const history = Object.entries(raw?.history ?? {})
+    .map(([entryId, h]) => ({ id: entryId, name: String(h?.name ?? ''), at: typeof h?.at === 'number' ? h.at : 0 }))
+    .sort((a, b) => b.at - a.at || b.id.localeCompare(a.id));
   return {
     id,
     name: String(raw?.name ?? ''),
     createdAt: raw?.createdAt ?? 0,
     deletedAt: typeof raw?.deletedAt === 'number' ? raw.deletedAt : null,
     members,
+    history,
   };
 }
 
@@ -209,6 +213,19 @@ export function withdrawUpdate(team, memberId) {
   const update = { [`teams/${team.id}/members/${memberId}/withdrawn`]: true };
   const remaining = team.members.map((m) => (m.id === memberId ? { ...m, withdrawn: true } : m));
   return withAutoReset(team, update, remaining);
+}
+
+/** Nombre de tirages gardés dans l'historique d'une équipe. */
+export const HISTORY_MAX = 10;
+
+/**
+ * La roue a désigné `member` : son nom entre dans l'historique (le plus récent d'abord),
+ * et les tirages au-delà des HISTORY_MAX derniers sont effacés.
+ */
+export function drawRecordUpdate(team, member, entryId) {
+  const update = { [`teams/${team.id}/history/${entryId}`]: { name: member.name, at: SERVER_TIME } };
+  for (const old of (team.history ?? []).slice(HISTORY_MAX - 1)) update[`teams/${team.id}/history/${old.id}`] = null;
+  return update;
 }
 
 export const reinstateUpdate = (teamId, memberId) => ({ [`teams/${teamId}/members/${memberId}/withdrawn`]: false });
