@@ -71,9 +71,17 @@
         </figure>
       </section>
       <div class="page-narrow teams-block">
-        <h2 class="section-title teams-title">Les équipes</h2>
+        <h2 class="section-title teams-title">Vos équipes</h2>
+      <p class="page-intro">Les équipes créées ou ouvertes sur cet appareil ; celles des autres ne s'affichent pas ici.</p>
       <ul class="team-list" id="team-list"></ul>
-      <p class="empty" id="teams-empty">Aucune équipe pour l'instant. Créez la première ci-dessous.</p>
+      <p class="empty" id="teams-empty">Aucune équipe sur cet appareil. Ouvrez le lien de votre équipe, retrouvez-la par son nom, ou créez-la ci-dessous.</p>
+      <h2 class="section-title">Retrouver une équipe</h2>
+      <form class="add-form" id="find-form" novalidate>
+        <label class="visually-hidden" for="find-input">Nom exact de l'équipe</label>
+        <input id="find-input" maxlength="50" autocomplete="off" placeholder="Nom exact de l'équipe" aria-describedby="find-error">
+        <button type="submit" class="btn">Retrouver</button>
+      </form>
+      <p class="error" id="find-error" role="alert"></p>
       <h2 class="section-title">Nouvelle équipe</h2>
       <form class="add-form" id="team-form" novalidate>
         <label class="visually-hidden" for="team-input">Nom de l'équipe</label>

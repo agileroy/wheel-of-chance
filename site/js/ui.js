@@ -1,11 +1,12 @@
 // Interface : écrans, roue et dialogues. Ne parle à Firebase qu'à travers le store.
 import {
-  validateName, newId, buildTeamsView, findTeam, inPlay, alreadyPassed,
+  validateName, newId, buildTeamsView, findTeam, findTeamByName, onlyMine, inPlay, alreadyPassed,
   teamNameConflict, createTeamUpdate, renameTeamUpdate, trashTeamUpdate, restoreTeamUpdate, purgeTeamUpdate,
   memberNameConflict, addMemberUpdate, renameMemberUpdate, removeMemberUpdate,
   pickWinner, withdrawUpdate, reinstateUpdate, resetUpdate, drawRecordUpdate,
   colorIndexes, targetRotation, boundariesCrossed, MESSAGES,
 } from './wheel-core.js?v=__VERSION__';
+import { myTeamIds, rememberTeam, forgetTeam } from './my-teams.js?v=__VERSION__';
 import { launchConfetti } from './confetti.js?v=__VERSION__';
 import * as sound from './sound.js?v=__VERSION__';
 
@@ -149,11 +150,16 @@ function setActiveNav(name) {
 
 function renderTeams() {
   setActiveNav('teams');
-  const { active } = buildTeamsView(raw);
-  $('team-list').replaceChildren(...active.map((t) => h('li', {},
+  const { active } = onlyMine(buildTeamsView(raw), myTeamIds());
+  $('team-list').replaceChildren(...active.map((t) => h('li', { class: 'team-row' },
     h('a', { href: `#/team/${t.id}`, class: 'team-link' },
       h('span', { class: 'team-name' }, t.name),
-      h('span', { class: 'team-meta' }, plural(t.members.length, 'personne', 'personnes'))))));
+      h('span', { class: 'team-meta' }, plural(t.members.length, 'personne', 'personnes'))),
+    h('button', {
+      type: 'button', class: 'btn btn-small forget-team',
+      'aria-label': `Retirer « ${t.name} » de cette liste`, title: 'Retirer de cette liste (l\'équipe n\'est pas supprimée)',
+      onclick: () => { forgetTeam(t.id); renderTeams(); toast(`« ${t.name} » retirée de votre liste. Son lien fonctionne toujours.`); },
+    }, 'Retirer'))));
   $('teams-empty').hidden = active.length > 0;
   show('screen-teams');
 }
@@ -173,6 +179,7 @@ async function createTeam(event) {
   const id = newId();
   if (await save(createTeamUpdate(id, checked.name))) {
     input.value = '';
+    rememberTeam(id);
     location.hash = `#/team/${id}`;
   }
 }
@@ -181,7 +188,7 @@ async function createTeam(event) {
 
 function renderTrash() {
   setActiveNav('trash');
-  const { trash } = buildTeamsView(raw);
+  const { trash } = onlyMine(buildTeamsView(raw), myTeamIds());
   const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
   $('trash-list').replaceChildren(...trash.map((t) => h('li', {},
     h('div', {},
@@ -507,7 +514,7 @@ async function resetCycle() {
 function route() {
   const hash = location.hash || '#/';
   const teamMatch = hash.match(/^#\/team\/([a-z0-9]{12})$/);
-  if (teamMatch) return { name: 'team', teamId: teamMatch[1] };
+  if (teamMatch) { rememberTeam(teamMatch[1]); return { name: 'team', teamId: teamMatch[1] }; }
   if (hash === '#/trash') return { name: 'trash' };
   return { name: 'teams' };
 }
@@ -584,6 +591,19 @@ export async function startApp(wheelStore) {
   showSoundState();
 
   $('team-form').addEventListener('submit', createTeam);
+  // Retrouver une équipe existante par son nom exact : elle rejoint alors la liste de cet appareil.
+  $('find-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = $('find-input');
+    const found = findTeamByName(raw, input.value);
+    if (!found) { $('find-error').textContent = 'Aucune équipe ne porte ce nom. Vérifiez l\'orthographe, ou demandez le lien à votre équipe.'; input.focus(); return; }
+    rememberTeam(found.id);
+    input.value = '';
+    $('find-error').textContent = '';
+    if (found.deletedAt !== null) { toast(`« ${found.name} » est dans la corbeille : vous pouvez la restaurer.`); location.hash = '#/trash'; render(); return; }
+    location.hash = `#/team/${found.id}`;
+  });
+  $('find-input').addEventListener('input', () => { $('find-error').textContent = ''; });
   $('team-input').addEventListener('input', () => { $('team-error').textContent = ''; });
   // Bouton du bandeau d'accueil : amène au formulaire de création et place le curseur dans le nom.
   $('hero-cta').addEventListener('click', () => {

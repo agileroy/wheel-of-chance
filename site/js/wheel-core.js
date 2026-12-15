@@ -106,6 +106,20 @@ export function buildTeamsView(raw) {
   };
 }
 
+/** Équipe (active ou à la corbeille) dont le nom correspond exactement, casse, accents et espaces ignorés ; sinon null. */
+export function findTeamByName(raw, name) {
+  const key = nameKey(name);
+  if (!key) return null;
+  const { active, trash } = buildTeamsView(raw);
+  return [...active, ...trash].find((t) => nameKey(t.name) === key) ?? null;
+}
+
+/** Ne garder, d'une vue des équipes, que celles connues de cet appareil. */
+export function onlyMine(view, ids) {
+  const mine = new Set(ids);
+  return { active: view.active.filter((t) => mine.has(t.id)), trash: view.trash.filter((t) => mine.has(t.id)) };
+}
+
 export function findTeam(raw, teamId) {
   const t = raw?.teams?.[teamId];
   return t ? toTeam(teamId, t) : null;

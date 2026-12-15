@@ -51,3 +51,9 @@ Le projet suit le développement piloté par les spécifications avec [OpenSpec]
 ## Derniers animateurs
 
 Quand la personne désignée est retirée de la roue (elle anime), son nom entre dans l'historique de l'équipe : les 10 derniers tirages, le plus récent d'abord, avec leur date. Une personne gardée dans la roue (absente) ou passée à la main (congés) n'y figure pas. Règles : branche `teams/$teamId/history` de `database.rules.json`.
+
+## Vos équipes
+
+L'accueil ne liste que les équipes **créées, ouvertes ou retrouvées sur cet appareil** (mémorisées dans le navigateur, clé `wheel-of-chance.my-teams`) : celles des autres n'y apparaissent plus, la corbeille non plus. Une équipe reste accessible par son lien ; « Retrouver une équipe » l'ajoute à la liste à partir de son nom exact (casse et accents ignorés). « Retirer » l'enlève de la liste de cet appareil sans la supprimer.
+
+C'est une confidentialité d'affichage : la base reste lisible par l'application (elle vérifie que chaque nom est unique).
