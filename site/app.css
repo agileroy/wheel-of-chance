@@ -622,3 +622,12 @@ dialog h2 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.2; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hv-wheel-wrap { width: min(80%, 260px); }
 }
+
+/* Lien vers la boîte à outils, dans l'en-tête de chaque outil */
+.toolbox-link {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 6px 10px; border: 1px solid transparent; border-radius: 999px;
+  color: inherit; font-size: 14px; font-weight: 600; text-decoration: none; opacity: .8;
+}
+.toolbox-link:hover, .toolbox-link:focus-visible { opacity: 1; border-color: currentColor; }
+@media (max-width: 560px) { .toolbox-link span { display: none; } .toolbox-link { padding: 8px; } }
