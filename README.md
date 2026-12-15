@@ -21,6 +21,10 @@
 
 Le VPN de l'entreprise (proxy Zscaler) bloque GitHub Pages et Firebase : utiliser la roue hors VPN, par exemple depuis un téléphone.
 
+## Tuto vidéo
+
+Un tuto vidéo de 1 min 05, avec sous-titres, est intégré à l'accueil (`site/video/`) : créer l'équipe, lancer la roue, retirer ou garder, passer un tour.
+
 ## Architecture
 
 Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages ; l'état partagé des équipes est dans Firebase Realtime Database (connexion anonyme), sous la branche `wheelOfChance`.

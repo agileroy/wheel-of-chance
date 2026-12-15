@@ -602,25 +602,10 @@ dialog h2 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.2; }
 .hero-steps li:nth-child(2) .hs-num { background: var(--seg-4); }
 .hero-steps li:nth-child(3) .hs-num { background: var(--seg-8); }
 .btn-big { font-size: 1rem; padding: 0.75rem 1.5rem; }
-.hero-visual { display: grid; justify-items: center; gap: 1rem; }
-.hv-wheel-wrap { position: relative; width: min(100%, 300px); aspect-ratio: 1; }
-.hv-wheel { width: 100%; height: 100%; display: block; filter: drop-shadow(0 18px 24px rgb(27 33 71 / 0.25)); }
-.hv-wheel text { font: 700 11px var(--font); }
-.hv-spin { animation: hv-spin 26s linear infinite; transform-origin: 0 0; }
-.hv-pointer {
-  position: absolute; z-index: 1; top: 50%; right: -10px; translate: 0 -50%;
-  width: 0; height: 0; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-right: 26px solid var(--ink);
-}
-.hv-done { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.9rem; }
-.hv-done span { font-weight: 700; color: var(--ink); }
-.hv-done s { padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--line); color: var(--muted); }
-@keyframes hv-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .hv-spin { animation: none; } }
 .teams-block { margin: 0 auto; }
 .teams-block .teams-title { margin-top: 0; }
 @media (max-width: 52rem) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .hv-wheel-wrap { width: min(80%, 260px); }
 }
 
 /* Lien vers la boîte à outils, dans l'en-tête de chaque outil */
@@ -631,3 +616,9 @@ dialog h2 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.2; }
 }
 .toolbox-link:hover, .toolbox-link:focus-visible { opacity: 1; border-color: currentColor; }
 @media (max-width: 560px) { .toolbox-link span { display: none; } .toolbox-link { padding: 8px; } }
+
+/* Tuto vidéo de l'accueil : visible d'emblée, sans prendre toute la largeur */
+.hero-video { margin: 0; width: 100%; max-width: 560px; justify-self: end; }
+.hero-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #10131f; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent); box-shadow: 0 28px 48px -30px rgb(0 0 0 / .6); }
+@media (max-width: 820px) { .hero-video { justify-self: stretch; max-width: 620px; } }
