@@ -1,7 +1,7 @@
 // Interface : écrans, roue et dialogues. Ne parle à Firebase qu'à travers le store.
 import {
   validateName, newId, buildTeamsView, findTeam, findTeamByName, onlyMine, inPlay, alreadyPassed, speakingOrder, speakingOrderText,
-  teamNameConflict, createTeamUpdate, renameTeamUpdate, trashTeamUpdate, restoreTeamUpdate, purgeTeamUpdate,
+  teamNameConflict, nameKeys, teamFromRaw, takenNameMessage, createTeamUpdate, renameTeamUpdate, trashTeamUpdate, restoreTeamUpdate, purgeTeamUpdate,
   memberNameConflict, addMemberUpdate, renameMemberUpdate, removeMemberUpdate,
   pickWinner, withdrawUpdate, reinstateUpdate, resetUpdate, drawRecordUpdate,
   colorIndexes, targetRotation, boundariesCrossed, MESSAGES,
@@ -37,8 +37,13 @@ function iconButton(icon, label, tip, onclick, extraClass = '') {
 const SCREENS = ['screen-status', 'screen-teams', 'screen-trash', 'screen-missing', 'screen-team'];
 
 let store = null;
-let raw = null;
+// Équipes suivies en temps réel : celles de cet appareil et celle ouverte. Chacune se lit
+// par son identifiant ; la base ne laisse pas lister les équipes des autres.
+let raw = null; // { teams: { [id]: contenu brut } }
+const followed = new Map(); // identifiant → arrêt de l'abonnement
+const loaded = new Set(); // équipes dont la première lecture est arrivée (existantes ou non)
 let wheel = { teamId: null, rotation: 0, spinning: false };
+const CHECK_FAILED = 'Vérification impossible. Vérifiez la connexion, puis réessayez.';
 
 // ---------------------------------------------------------------- Utilitaires
 
@@ -139,6 +144,55 @@ function showResult(name) {
   });
 }
 
+/** Ajuste les abonnements aux équipes à suivre : celles de cet appareil, plus celle ouverte. */
+function followTeams() {
+  if (raw === null) return;
+  const wanted = new Set(myTeamIds());
+  const r = route();
+  if (r.name === 'team') wanted.add(r.teamId);
+  for (const [id, stop] of followed) {
+    if (wanted.has(id)) continue;
+    stop();
+    followed.delete(id);
+    loaded.delete(id);
+    delete raw.teams[id];
+  }
+  for (const id of wanted) {
+    if (followed.has(id)) continue;
+    const receive = (value) => {
+      if (value) raw.teams[id] = value;
+      else delete raw.teams[id];
+      loaded.add(id);
+      render();
+    };
+    followed.set(id, store.onTeam(id, receive, () => receive(null)));
+  }
+}
+
+/**
+ * Équipe qui réserve ce nom (null si le nom est libre), cherchée d'abord parmi les équipes
+ * suivies, puis dans la base, mot pour mot. Lève une erreur si la base est injoignable.
+ */
+async function teamNamed(name, exceptId = null) {
+  const local = findTeamByName(raw, name);
+  if (local && local.id !== exceptId) return local;
+  for (const key of nameKeys(name)) {
+    const id = await store.lookupName(key);
+    if (!id || id === exceptId) continue;
+    const team = teamFromRaw(id, await store.getTeam(id));
+    if (team) return team;
+  }
+  return null;
+}
+
+/** Message si le nom est déjà pris par une autre équipe (corbeille comprise), sinon null. */
+async function nameConflict(name, exceptId = null) {
+  const local = teamNameConflict(raw, name, exceptId);
+  if (local) return local;
+  const taken = await teamNamed(name, exceptId);
+  return takenNameMessage(taken, { mine: Boolean(taken) && myTeamIds().includes(taken.id) });
+}
+
 function setActiveNav(name) {
   document.querySelectorAll('[data-nav]').forEach((a) => {
     if (a.dataset.nav === name) a.setAttribute('aria-current', 'page');
@@ -158,9 +212,11 @@ function renderTeams() {
     h('button', {
       type: 'button', class: 'btn btn-small forget-team',
       'aria-label': `Retirer « ${t.name} » de cette liste`, title: 'Retirer de cette liste (l\'équipe n\'est pas supprimée)',
-      onclick: () => { forgetTeam(t.id); renderTeams(); toast(`« ${t.name} » retirée de votre liste. Son lien fonctionne toujours.`); },
+      onclick: () => { forgetTeam(t.id); followTeams(); renderTeams(); toast(`« ${t.name} » retirée de votre liste. Son lien fonctionne toujours.`); },
     }, 'Retirer'))));
-  $('teams-empty').hidden = active.length > 0;
+  // Pas de « Aucune équipe » tant que les équipes de l'appareil sont en cours de lecture.
+  const pending = myTeamIds().some((id) => !loaded.has(id));
+  $('teams-empty').hidden = active.length > 0 || pending;
   show('screen-teams');
 }
 
@@ -169,7 +225,10 @@ async function createTeam(event) {
   const input = $('team-input');
   const error = $('team-error');
   const checked = validateName(input.value, 'team');
-  const message = checked.ok ? teamNameConflict(raw, checked.name) : checked.error;
+  let message = checked.error;
+  if (checked.ok) {
+    try { message = await nameConflict(checked.name); } catch { message = CHECK_FAILED; }
+  }
   if (message) {
     error.textContent = message;
     input.focus();
@@ -212,7 +271,11 @@ function renderTrash() {
             text: 'L\'équipe et ses membres seront effacés. Cette action est irréversible.',
             ok: 'Supprimer définitivement',
           });
-          if (confirmed && await save(purgeTeamUpdate(t))) toast(`Équipe « ${t.name} » supprimée définitivement.`);
+          if (confirmed && await save(purgeTeamUpdate(t))) {
+            forgetTeam(t.id);
+            followTeams();
+            toast(`Équipe « ${t.name} » supprimée définitivement.`);
+          }
         },
       }, 'Supprimer définitivement')))));
   $('trash-empty').hidden = trash.length > 0;
@@ -342,6 +405,10 @@ function renderTeam() {
   const team = currentTeam();
   if (!team) {
     document.title = APP_NAME;
+    if (!loaded.has(wheel.teamId)) {
+      showStatus('Chargement de l\'équipe…');
+      return;
+    }
     show('screen-missing');
     return;
   }
@@ -480,8 +547,13 @@ async function renameTeam() {
       return null;
     },
   });
+  if (value == null) return;
+  // Les équipes des autres ne sont pas chargées ici : leur nom se vérifie dans la base.
+  let conflict;
+  try { conflict = await nameConflict(name, team.id); } catch { conflict = CHECK_FAILED; }
+  if (conflict) { toast(conflict, 'error'); return; }
   const latest = currentTeam();
-  if (value != null && latest && name !== latest.name) save(renameTeamUpdate(latest, name));
+  if (latest && name !== latest.name) save(renameTeamUpdate(latest, name));
 }
 
 async function trashTeam() {
@@ -546,11 +618,18 @@ function onRouteChange() {
     $('member-error').textContent = '';
     $('member-input').value = '';
   }
+  followTeams();
   render();
   $('main').focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- Démarrage
+
+function showStatus(message) {
+  $('status-text').textContent = message;
+  $('status-text').classList.remove('is-error');
+  show('screen-status');
+}
 
 export function showFatal(message) {
   $('status-text').textContent = message;
@@ -575,10 +654,8 @@ export async function startApp(wheelStore) {
     banner.textContent = 'Connexion perdue, reconnexion…';
   });
 
-  store.onData((next) => {
-    raw = next;
-    render();
-  }, () => showFatal('Lecture des équipes refusée par la base. Vérifiez que les règles de sécurité sont publiées.'));
+  // Les équipes à suivre sont branchées par onRouteChange(), au démarrage et à chaque navigation.
+  raw = { teams: {} };
 
   const soundButton = $('sound-toggle');
   const showSoundState = () => {
@@ -611,15 +688,16 @@ export async function startApp(wheelStore) {
   });
   $('team-form').addEventListener('submit', createTeam);
   // Retrouver une équipe existante par son nom exact : elle rejoint alors la liste de cet appareil.
-  $('find-form').addEventListener('submit', (event) => {
+  $('find-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const input = $('find-input');
-    const found = findTeamByName(raw, input.value);
+    let found;
+    try { found = await teamNamed(input.value); } catch { $('find-error').textContent = CHECK_FAILED; return; }
     if (!found) { $('find-error').textContent = 'Aucune équipe ne porte ce nom. Vérifiez l\'orthographe, ou demandez le lien à votre équipe.'; input.focus(); return; }
     rememberTeam(found.id);
     input.value = '';
     $('find-error').textContent = '';
-    if (found.deletedAt !== null) { toast(`« ${found.name} » est dans la corbeille : vous pouvez la restaurer.`); location.hash = '#/trash'; render(); return; }
+    if (found.deletedAt !== null) { toast(`« ${found.name} » est dans la corbeille : vous pouvez la restaurer.`); location.hash = '#/trash'; followTeams(); render(); return; }
     location.hash = `#/team/${found.id}`;
   });
   $('find-input').addEventListener('input', () => { $('find-error').textContent = ''; });

@@ -54,9 +54,13 @@ test('firebase.json et .firebaserc publient ce fichier dans le projet de la roue
   assert.equal(rc.projects.default, 'wheel-of-chance-vleroy');
 });
 
-test('la roue est lisible par tout navigateur connecté, et seulement lui', () => {
-  assert.equal(branch['.read'], 'auth != null');
+test('la roue entière n\'est lisible que par l\'administration ; une équipe, par son identifiant', () => {
+  assert.equal(branch['.read'], "auth != null && root.child('wheelOfChance/admins').child(auth.uid).val() === true");
   assert.equal(branch['.write'], undefined);
+  assert.equal(branch.teams['.read'], undefined);
+  assert.equal(branch.teams.$teamId['.read'], 'auth != null');
+  assert.equal(branch.teamNames['.read'], undefined);
+  assert.equal(branch.teamNames.$key['.read'], 'auth != null');
 });
 
 test('chaque écriture de l\'application a une règle d\'écriture et de validation', () => {

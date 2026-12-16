@@ -13,6 +13,7 @@ export const MESSAGES = {
   tooLong: `${MAX_NAME_LENGTH} caractères au maximum.`,
   teamTaken: (name) => `Une équipe « ${name} » existe déjà.`,
   teamTakenInTrash: (name) => `Une équipe « ${name} » existe déjà dans la corbeille.`,
+  teamTakenElsewhere: (name) => `Une équipe « ${name} » existe déjà. Si c'est la vôtre, retrouvez-la avec « Retrouver une équipe » ; sinon, choisissez un autre nom.`,
   memberTaken: (name) => `« ${name} » fait déjà partie de cette équipe.`,
   cycleReset: 'Tout le monde est passé : la roue repart pour un tour complet.',
 };
@@ -36,6 +37,23 @@ export function nameKey(raw) {
     .toLocaleLowerCase('fr-FR')
     .replace(/[.#$[\]/%\u0000-\u001f\u007f]/g, (char) =>
       '%' + char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+}
+
+/**
+ * Ancienne clé des réservations de noms d'équipe (avant que les accents soient ignorés) :
+ * des équipes créées alors sont encore réservées sous cette forme.
+ */
+export function legacyNameKey(raw) {
+  return normalizeName(raw)
+    .toLocaleLowerCase('fr-FR')
+    .replace(/[.#$[\]/%\u0000-\u001f\u007f]/g, (char) =>
+      '%' + char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+}
+
+/** Clés sous lesquelles chercher la réservation d'un nom d'équipe : l'actuelle, puis l'ancienne si elle diffère. */
+export function nameKeys(raw) {
+  const keys = [nameKey(raw), legacyNameKey(raw)].filter(Boolean);
+  return [...new Set(keys)];
 }
 
 /** Vérifie un nom d'équipe (`kind: 'team'`) ou un prénom (`kind: 'member'`). */
@@ -123,6 +141,22 @@ export function onlyMine(view, ids) {
 export function findTeam(raw, teamId) {
   const t = raw?.teams?.[teamId];
   return t ? toTeam(teamId, t) : null;
+}
+
+/** Équipe lue seule dans la base (`rawTeam` : son contenu), ou null si elle n'existe pas. */
+export function teamFromRaw(teamId, rawTeam) {
+  return rawTeam ? toTeam(teamId, rawTeam) : null;
+}
+
+/**
+ * Message quand un nom est déjà réservé par l'équipe `taken` (null : nom libre).
+ * Une équipe connue de cet appareil est signalée active ou à la corbeille ; une autre,
+ * invisible ici, renvoie vers « Retrouver une équipe ».
+ */
+export function takenNameMessage(taken, { mine }) {
+  if (!taken) return null;
+  if (!mine) return MESSAGES.teamTakenElsewhere(taken.name);
+  return taken.deletedAt === null ? MESSAGES.teamTaken(taken.name) : MESSAGES.teamTakenInTrash(taken.name);
 }
 
 export const inPlay = (team) => team.members.filter((m) => !m.withdrawn);

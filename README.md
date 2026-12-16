@@ -31,7 +31,7 @@ Site statique (HTML/CSS/JavaScript, sans build) publié sur GitHub Pages ; l'ét
 
 - `site/js/wheel-core.js` : logique métier pure (noms, tirage, écritures), testée avec Node.js ;
 - `site/js/wheel-store.js` : seul module qui parle à Firebase ;
-- `site/js/ui.js` : interface ; `site/js/app.js` : point d'entrée ; `site/js/theme.js` : thème clair ou sombre ; `site/js/confetti.js` : confettis (repris de poker-planning) ; `site/js/sound.js` : cliquetis et fanfare, générés par le navigateur ;
+- `site/js/ui.js` : interface ; `site/js/app.js` : point d'entrée ; `site/admin.html`, `site/js/admin-app.js` et `site/js/admin.js` : administration ; `site/js/theme.js` : thème clair ou sombre ; `site/js/confetti.js` : confettis (repris de poker-planning) ; `site/js/sound.js` : cliquetis et fanfare, générés par le navigateur ;
 - `site/js/firebase-config.js` : configuration web Firebase (publique par nature) ;
 - `database.rules.json` : règles de sécurité de la base, limitées à la branche `wheelOfChance`, dans le projet Firebase propre à la roue (`wheel-of-chance-vleroy`, désigné par `firebase.json` et `.firebaserc`). Elles sont publiées automatiquement à chaque push sur `main`, après les tests, par le job `rules` du workflow (Firebase CLI avec le compte de service du secret `FIREBASE_SERVICE_ACCOUNT`) ; sans ce secret, le job est sauté avec un avertissement et les règles sont à publier à la main dans la console Firebase.
 
@@ -56,7 +56,20 @@ Quand la personne désignée est retirée de la roue (elle anime), son nom entre
 
 L'accueil ne liste que les équipes **créées, ouvertes ou retrouvées sur cet appareil** (mémorisées dans le navigateur, clé `wheel-of-chance.my-teams`) : celles des autres n'y apparaissent plus, la corbeille non plus. Une équipe reste accessible par son lien ; « Retrouver une équipe » l'ajoute à la liste à partir de son nom exact (casse et accents ignorés). « Retirer » l'enlève de la liste de cet appareil sans la supprimer.
 
-C'est une confidentialité d'affichage : la base reste lisible par l'application (elle vérifie que chaque nom est unique).
+Les règles de la base appliquent la même confidentialité : une équipe ne se lit que par son identifiant (celui de son lien), et un nom réservé (`teamNames/$key`) ne se lit que par sa clé exacte. Personne ne peut lister les équipes des autres, ni les télécharger toutes. L'application ne suit en temps réel que les équipes de l'appareil et celle ouverte. L'unicité des noms se vérifie dans la réservation du nom (clé actuelle, puis ancienne clé qui gardait les accents).
+
+Toute personne qui a le lien d'une équipe peut la mettre à la corbeille puis la supprimer définitivement.
+
+## Administration
+
+`admin.html` (lien « Administration » en bas de l'accueil) liste toutes les équipes, actives et à la corbeille, et permet de les mettre à la corbeille, les restaurer ou les supprimer définitivement. Elle demande une connexion Google, et seuls les comptes inscrits dans `wheelOfChance/admins` (valeur `true`) peuvent lire toute la roue : les règles le vérifient.
+
+Mise en place, une seule fois :
+
+1. Dans la console Firebase du projet `wheel-of-chance-vleroy`, **Authentication → Sign-in method** : activer **Google**, et vérifier que `agileroy.github.io` figure dans les **domaines autorisés** (onglet Paramètres).
+2. Ouvrir `admin.html` et se connecter avec Google : la page affiche l'identifiant du compte.
+3. Dans **Realtime Database → Données**, sous `wheelOfChance`, ajouter l'enfant `admins`, puis sous `admins` l'enfant `<identifiant>` avec la valeur `true`. Les règles n'autorisent aucune écriture dans `admins` depuis l'application.
+4. Recharger `admin.html`.
 
 ## Ordre de passage
 
