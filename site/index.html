@@ -138,6 +138,15 @@
             </form>
             <p class="error" id="member-error" role="alert"></p>
           </section>
+          <section aria-labelledby="order-title" id="order-section" hidden>
+            <h2 class="section-title" id="order-title">Ordre de passage</h2>
+            <p class="order-hint">Pour un tour de parole (daily, tour de table…) : toute l'équipe, dans un ordre tiré au sort. Affiché sur cet écran seulement, la roue n'est pas modifiée.</p>
+            <div class="order-actions">
+              <button type="button" class="btn" id="order-draw">Tirer un ordre</button>
+              <button type="button" class="btn" id="order-copy" hidden>Copier</button>
+            </div>
+            <ol class="order-list" id="order-list"></ol>
+          </section>
           <section aria-labelledby="done-title">
             <h2 class="section-title" id="done-title">Déjà passés <span class="count" id="done-count">0</span></h2>
             <ul class="member-list member-list-done" id="done-list"></ul>

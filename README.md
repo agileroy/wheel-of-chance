@@ -57,3 +57,7 @@ Quand la personne désignée est retirée de la roue (elle anime), son nom entre
 L'accueil ne liste que les équipes **créées, ouvertes ou retrouvées sur cet appareil** (mémorisées dans le navigateur, clé `wheel-of-chance.my-teams`) : celles des autres n'y apparaissent plus, la corbeille non plus. Une équipe reste accessible par son lien ; « Retrouver une équipe » l'ajoute à la liste à partir de son nom exact (casse et accents ignorés). « Retirer » l'enlève de la liste de cet appareil sans la supprimer.
 
 C'est une confidentialité d'affichage : la base reste lisible par l'application (elle vérifie que chaque nom est unique).
+
+## Ordre de passage
+
+Pour un tour de parole (daily, tour de table…), **« Tirer un ordre »** range toute l'équipe dans un ordre tiré au sort, et **« Copier »** le colle en liste numérotée. L'ordre n'est affiché que sur cet écran et ne modifie pas la roue.

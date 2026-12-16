@@ -1,6 +1,6 @@
 // Interface : écrans, roue et dialogues. Ne parle à Firebase qu'à travers le store.
 import {
-  validateName, newId, buildTeamsView, findTeam, findTeamByName, onlyMine, inPlay, alreadyPassed,
+  validateName, newId, buildTeamsView, findTeam, findTeamByName, onlyMine, inPlay, alreadyPassed, speakingOrder, speakingOrderText,
   teamNameConflict, createTeamUpdate, renameTeamUpdate, trashTeamUpdate, restoreTeamUpdate, purgeTeamUpdate,
   memberNameConflict, addMemberUpdate, renameMemberUpdate, removeMemberUpdate,
   pickWinner, withdrawUpdate, reinstateUpdate, resetUpdate, drawRecordUpdate,
@@ -356,6 +356,7 @@ function renderTeam() {
   $('spin').title = team.members.length === 0 ? 'Ajoutez des personnes pour lancer la roue' : '';
 
   $('in-play-count').textContent = eligible.length;
+  $('order-section').hidden = team.members.length < 2;
   $('in-play-list').replaceChildren(...eligible.map((m) => memberRow(team, m)));
   $('in-play-empty').hidden = eligible.length > 0;
 
@@ -536,6 +537,9 @@ function onRouteChange() {
     // Nouvelle roue : repartir d'une rotation nulle, sans animation.
     wheel.teamId = nextTeam;
     wheel.rotation = 0;
+    $('order-list').replaceChildren();
+    $('order-copy').hidden = true;
+    $('order-draw').textContent = 'Tirer un ordre';
     const rotor = $('rotor');
     rotor.style.transitionDuration = '0s';
     rotor.style.transform = 'rotate(0deg)';
@@ -590,6 +594,21 @@ export async function startApp(wheelStore) {
   });
   showSoundState();
 
+  // Ordre de passage : tiré parmi toute l'équipe, sur cet écran seulement.
+  let drawnOrder = [];
+  $('order-draw').addEventListener('click', () => {
+    const team = currentTeam();
+    if (!team) return;
+    drawnOrder = speakingOrder(team.members);
+    $('order-list').replaceChildren(...drawnOrder.map((name) => h('li', {}, name)));
+    $('order-draw').textContent = 'Tirer un autre ordre';
+    $('order-copy').hidden = false;
+  });
+  $('order-copy').addEventListener('click', async () => {
+    const team = currentTeam();
+    try { await navigator.clipboard.writeText(speakingOrderText(team?.name ?? '', drawnOrder)); toast('Ordre de passage copié.'); }
+    catch { toast('Copie impossible ici : sélectionnez la liste.'); }
+  });
   $('team-form').addEventListener('submit', createTeam);
   // Retrouver une équipe existante par son nom exact : elle rejoint alors la liste de cet appareil.
   $('find-form').addEventListener('submit', (event) => {

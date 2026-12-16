@@ -292,3 +292,18 @@ export function boundariesCrossed(from, to, count) {
   const slice = 360 / count;
   return Math.floor(to / slice) - Math.floor(from / slice);
 }
+
+/** Ordre de passage tiré au sort parmi toute l'équipe (Fisher-Yates) : liste de prénoms. */
+export function speakingOrder(members, random = Math.random) {
+  const names = members.map((m) => m.name);
+  for (let i = names.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [names[i], names[j]] = [names[j], names[i]];
+  }
+  return names;
+}
+
+/** Texte à coller : « Ordre de passage · Équipe Phénix » puis « 1. Léa », « 2. Hugo »… */
+export function speakingOrderText(teamName, names) {
+  return [`Ordre de passage · ${teamName}`, ...names.map((name, i) => `${i + 1}. ${name}`)].join('\n');
+}

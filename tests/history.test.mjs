@@ -17,3 +17,17 @@ test(`un tirage s'ajoute, et seuls les ${HISTORY_MAX} derniers sont gardés`, ()
   assert.deepEqual(removed, ['h09', 'h10', 'h11']);
   assert.equal(Object.keys(drawRecordUpdate({ id: 't1', history: [] }, { name: 'A' }, 'n')).length, 1);
 });
+
+import { speakingOrder, speakingOrderText } from '../site/js/wheel-core.js';
+
+test("ordre de passage : toute l'équipe, chacun une fois, texte numéroté", () => {
+  const members = ['Léa', 'Hugo', 'Inès', 'Malik'].map((name, i) => ({ id: `m${i}`, name, withdrawn: i === 1 }));
+  const seen = new Set();
+  for (let k = 0; k < 200; k += 1) {
+    const order = speakingOrder(members);
+    assert.deepEqual([...order].sort(), ['Hugo', 'Inès', 'Léa', 'Malik']);
+    seen.add(order[0]);
+  }
+  assert.equal(seen.size, 4);
+  assert.equal(speakingOrderText('Phénix', ['Léa', 'Hugo']), 'Ordre de passage · Phénix\n1. Léa\n2. Hugo');
+});
