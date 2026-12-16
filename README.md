@@ -67,7 +67,7 @@ Toute personne qui a le lien d'une équipe peut la mettre à la corbeille puis l
 Mise en place, une seule fois :
 
 1. Dans la console Firebase du projet `wheel-of-chance-vleroy`, **Authentication → Sign-in method** : activer **Google**, et vérifier que `agileroy.github.io` figure dans les **domaines autorisés** (onglet Paramètres).
-2. Ouvrir `admin.html` et se connecter avec Google : la page affiche l'identifiant du compte.
+2. Ouvrir `admin.html` dans un navigateur qui autorise les fenêtres pop-up pour ce site, et se connecter avec Google : la page affiche l'identifiant du compte. La connexion passe obligatoirement par une fenêtre pop-up : une redirection perdrait son résultat, le site et le domaine de connexion de Firebase étant différents.
 3. Dans **Realtime Database → Données**, sous `wheelOfChance`, ajouter l'enfant `admins`, puis sous `admins` l'enfant `<identifiant>` avec la valeur `true`. Les règles n'autorisent aucune écriture dans `admins` depuis l'application.
 4. Recharger `admin.html`.
 
