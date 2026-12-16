@@ -10,7 +10,7 @@ Le site SHALL permettre de créer une équipe avec un nom de 1 à 50 caractères
 
 #### Scenario: Création réussie
 - **WHEN** un utilisateur crée l'équipe « Produit »
-- **THEN** la roue vide de l'équipe « Produit » s'affiche, et l'équipe apparaît dans la liste des équipes de tous les navigateurs
+- **THEN** la roue vide de l'équipe « Produit » s'affiche, et l'équipe apparaît dans la liste des équipes de cet appareil
 
 #### Scenario: Nom déjà utilisé
 - **GIVEN** une équipe « Produit » existe
@@ -23,9 +23,14 @@ Le site SHALL permettre de créer une équipe avec un nom de 1 à 50 caractères
 - **THEN** la création est refusée avec le message « Une équipe « Été » existe déjà. »
 
 #### Scenario: Nom réservé par une équipe de la corbeille
-- **GIVEN** l'équipe « Produit » est dans la corbeille
+- **GIVEN** l'équipe « Produit » est dans la corbeille, et connue de cet appareil
 - **WHEN** un utilisateur crée l'équipe « Produit »
 - **THEN** la création est refusée avec le message « Une équipe « Produit » existe déjà dans la corbeille. »
+
+#### Scenario: Nom réservé par une équipe d'un autre appareil
+- **GIVEN** une équipe « Produit » existe, active ou dans la corbeille, mais n'est pas connue de cet appareil
+- **WHEN** un utilisateur crée l'équipe « Produit »
+- **THEN** la création est refusée avec le message « Une équipe « Produit » existe déjà. Si c'est la vôtre, retrouvez-la avec « Retrouver une équipe » ; sinon, choisissez un autre nom. », sans mentionner la corbeille
 
 #### Scenario: Création simultanée
 - **GIVEN** Julie et Marc sur deux navigateurs différents
@@ -45,7 +50,7 @@ Le site SHALL permettre de renommer une équipe active, avec les mêmes règles 
 - **THEN** l'équipe porte le nouveau nom, Marc est toujours dans « Déjà passés », et le nom « Produit » redevient disponible
 
 ### Requirement: Lister les équipes
-La page d'accueil SHALL lister les équipes actives par ordre alphabétique, sans tenir compte de la casse ni des accents, avec leur nombre de personnes, et permettre d'ouvrir la roue de chacune. La liste SHALL se mettre à jour sans recharger la page quand un autre navigateur crée, renomme ou supprime une équipe. Sans équipe, la page SHALL inviter à créer la première.
+La page d'accueil SHALL lister les équipes actives créées, ouvertes ou retrouvées sur cet appareil, par ordre alphabétique, sans tenir compte de la casse ni des accents, avec leur nombre de personnes, et permettre d'ouvrir la roue de chacune. Les équipes des autres MUST NOT y apparaître ni être téléchargées. La liste SHALL se mettre à jour sans recharger la page quand un autre navigateur renomme ou supprime une de ces équipes. « Retrouver une équipe » SHALL ajouter à la liste l'équipe dont le nom correspond exactement (casse, accents et espaces en trop ignorés). Sans équipe, la page SHALL inviter à en ouvrir, en retrouver ou en créer une.
 
 #### Scenario: Accès à une roue
 - **WHEN** un utilisateur sélectionne l'équipe « Produit » dans la liste
@@ -72,3 +77,16 @@ Mettre une équipe à la corbeille SHALL demander une confirmation. Une équipe 
 - **GIVEN** l'équipe « Produit » est dans la corbeille
 - **WHEN** un utilisateur ouvre le lien de sa roue
 - **THEN** la page indique que l'équipe est introuvable ou dans la corbeille, avec un lien vers la liste des équipes
+
+### Requirement: Administration
+Une page d'administration (`admin.html`) SHALL lister toutes les équipes, actives et dans la corbeille, avec un filtre par nom, et permettre de les mettre à la corbeille, de les restaurer ou de les supprimer définitivement après confirmation. Elle SHALL demander une connexion Google, et seuls les comptes inscrits dans `wheelOfChance/admins` avec la valeur `true` SHALL voir les équipes. L'inscription d'un administrateur MUST se faire dans la console Firebase : l'application MUST NOT pouvoir écrire dans `admins`.
+
+#### Scenario: Compte administrateur
+- **GIVEN** un compte Google inscrit dans `wheelOfChance/admins`
+- **WHEN** il se connecte sur la page d'administration
+- **THEN** toutes les équipes s'affichent, y compris celles qui ne sont connues d'aucun de ses appareils
+
+#### Scenario: Compte non inscrit
+- **GIVEN** un compte Google absent de `wheelOfChance/admins`
+- **WHEN** il se connecte sur la page d'administration
+- **THEN** la page affiche son identifiant et la marche à suivre pour l'inscrire, sans aucune équipe

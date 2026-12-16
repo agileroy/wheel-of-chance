@@ -3,15 +3,22 @@
     ".read": false,
     ".write": false,
     "wheelOfChance": {
-      ".read": "auth != null",
+      ".read": "auth != null && root.child('wheelOfChance/admins').child(auth.uid).val() === true",
+      "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      },
       "teamNames": {
         "$key": {
+          ".read": "auth != null",
           ".write": "auth != null && (!data.exists() || !newData.exists() || data.val() === newData.val())",
           ".validate": "newData.isString() && $key.length <= 200 && newData.parent().parent().child('teams').child(newData.val()).exists()"
         }
       },
       "teams": {
         "$teamId": {
+          ".read": "auth != null",
           ".write": "auth != null && ((!data.exists() && newData.exists()) || (!newData.exists() && data.child('deletedAt').isNumber()))",
           ".validate": "$teamId.matches(/^[a-z0-9]{12}$/) && newData.hasChildren(['name', 'createdAt'])",
           "name": {

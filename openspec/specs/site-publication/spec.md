@@ -38,12 +38,17 @@ Le site SHALL se connecter anonymement à Firebase, sans compte, et n'utiliser q
 - **THEN** le message de connexion perdue s'affiche pendant la coupure, puis disparaît et la roue se met à jour
 
 ### Requirement: Règles de sécurité versionnées
-Les règles de sécurité de la base Firebase SHALL être versionnées dans le dépôt (`database.rules.json`). Elles SHALL ne contenir que la branche `wheelOfChance`, dans un projet Firebase propre à la roue (`wheel-of-chance-vleroy`), tout le reste de la base étant fermé. Les règles MUST exiger une connexion anonyme pour lire ou écrire, valider la forme des données, protéger les réservations de noms, et protéger les équipes de la corbeille.
+Les règles de sécurité de la base Firebase SHALL être versionnées dans le dépôt (`database.rules.json`). Elles SHALL ne contenir que la branche `wheelOfChance`, dans un projet Firebase propre à la roue (`wheel-of-chance-vleroy`), tout le reste de la base étant fermé. Les règles MUST exiger une connexion pour lire ou écrire, valider la forme des données, protéger les réservations de noms, et protéger les équipes de la corbeille. Une équipe MUST ne se lire que par son identifiant, et une réservation de nom que par sa clé exacte : seuls les administrateurs (`wheelOfChance/admins`) MUST pouvoir lire toute la branche.
 
 #### Scenario: Écriture hors de la branche
 - **GIVEN** un navigateur connecté à la roue
 - **WHEN** il tente d'écrire sous `wheelOfChance/autre`
 - **THEN** la base refuse l'écriture
+
+#### Scenario: Lister les équipes des autres
+- **GIVEN** un navigateur connecté, non administrateur
+- **WHEN** il tente de lire `wheelOfChance`, `wheelOfChance/teams` ou `wheelOfChance/teamNames`
+- **THEN** la base refuse la lecture
 
 ### Requirement: Déploiement automatique des règles
 À chaque push sur `main`, après la réussite des tests, GitHub Actions SHALL publier `database.rules.json` dans le projet Firebase de la roue, avec un compte de service gardé en secret (`FIREBASE_SERVICE_ACCOUNT`), puis seulement publier le site. Si un test échoue, les règles MUST NOT être publiées. Sans secret, le déploiement des règles SHALL être sauté avec un avertissement, sans empêcher la publication du site.
