@@ -7,7 +7,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import {
   getAuth, signInAnonymously, onAuthStateChanged,
-  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut,
+  GoogleAuthProvider, signInWithPopup, signOut,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getDatabase, ref, onValue, get, update } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js';
 
@@ -71,20 +71,18 @@ export function createWheelStore(firebaseConfig) {
     return onAuthStateChanged(auth, callback);
   }
 
-  /** Termine une connexion Google commencée par redirection (navigateurs qui bloquent les fenêtres). */
-  function finishRedirect() {
-    return getRedirectResult(auth).catch(() => null);
-  }
-
+  /**
+   * Connexion Google dans une fenêtre pop-up. Pas de repli par redirection : le site (github.io)
+   * et le domaine de connexion de Firebase (firebaseapp.com) diffèrent, et les navigateurs actuels
+   * perdent alors le résultat de la redirection sans erreur. Lève `popup-blocked` si la fenêtre
+   * est bloquée, `cancelled` si la personne la ferme.
+   */
   async function signInWithGoogle() {
-    const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      await signInWithPopup(auth, new GoogleAuthProvider());
     } catch (error) {
-      if (error?.code === 'auth/popup-blocked' || error?.code === 'auth/operation-not-supported-in-this-environment') {
-        await signInWithRedirect(auth, provider);
-        return;
-      }
+      if (error?.code === 'auth/popup-blocked' || error?.code === 'auth/operation-not-supported-in-this-environment') throw new Error('popup-blocked');
+      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') throw new Error('cancelled');
       throw error;
     }
   }
@@ -107,6 +105,6 @@ export function createWheelStore(firebaseConfig) {
 
   return {
     start, onTeam, getTeam, lookupName, onConnection, apply,
-    onUser, finishRedirect, signInWithGoogle, signOutAdmin, isAdmin, onAll,
+    onUser, signInWithGoogle, signOutAdmin, isAdmin, onAll,
   };
 }

@@ -67,7 +67,6 @@ export async function startAdmin(store) {
     return ok;
   };
 
-  await store.finishRedirect();
   try {
     await store.start();
   } catch {
@@ -88,7 +87,14 @@ export async function startAdmin(store) {
     h('button', { type: 'button', class: 'btn btn-small btn-quiet', onclick: signOut }, 'Se déconnecter'));
 
   async function signIn() {
-    try { await store.signInWithGoogle(); } catch { toast('Connexion Google impossible. Réessayez.', 'error'); }
+    try {
+      await store.signInWithGoogle();
+    } catch (error) {
+      if (error?.message === 'cancelled') return;
+      toast(error?.message === 'popup-blocked'
+        ? 'La fenêtre de connexion Google a été bloquée : autorisez les fenêtres pop-up pour ce site, puis réessayez.'
+        : 'Connexion Google impossible. Réessayez.', 'error');
+    }
   }
 
   async function signOut() {
